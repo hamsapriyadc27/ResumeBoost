@@ -1,0 +1,119 @@
+[
+  {
+    "id": "weak",
+    "label": "Weak Sample",
+    "subtitle": "Duties-only bullets, missing metrics, weak verbs",
+    "target_role": "Software Engineering Intern",
+    "default_job_description": "Seeking a Software Engineering Intern proficient in Python, JavaScript, React, SQL, Git, and REST APIs. You will build responsive user interfaces, write unit tests, and collaborate in an Agile environment to improve application performance.",
+    "sections": {
+      "contact": {
+        "name": "Aarav Mehta",
+        "email": "aarav.mehta@college.edu",
+        "phone": "",
+        "links": []
+      },
+      "summary": "",
+      "education": [
+        "B.Tech in Computer Science, Horizon Institute of Technology (2023 - 2027)"
+      ],
+      "skills": ["Java", "HTML", "CSS", "MS Word"],
+      "experience": [
+        {
+          "title": "Web Development Intern — Campus Portal (May 2025 - Jul 2025)",
+          "bullets": [
+            "Worked on a website for college",
+            "Helped the senior team with fixing bugs and updating pages",
+            "I was responsible for testing the login form and writing various reports etc."
+          ]
+        }
+      ],
+      "projects": [
+        {
+          "title": "Student Attendance Tracker",
+          "bullets": [
+            "Made an app to store student attendance records in a database",
+            "My project was built for teachers so they could basically view lists easily"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "average",
+    "label": "Average Sample",
+    "subtitle": "Structured sections, some metrics, mixed verb strength",
+    "target_role": "Data Analyst",
+    "default_job_description": "Looking for a Data Analyst intern skilled in Python, SQL, Pandas, Excel, Tableau, and Data Analysis. Must clean datasets, build dashboards, and communicate actionable insights.",
+    "sections": {
+      "contact": {
+        "name": "Maya Lin",
+        "email": "maya.lin@university.edu",
+        "phone": "+1 (555) 284-1903",
+        "links": ["https://github.com/mayalin-data", "https://linkedin.com/in/mayalin"]
+      },
+      "summary": "Final-year Statistics & Data Science undergraduate seeking a Data Analyst role to apply SQL querying and dashboard storytelling.",
+      "education": [
+        "B.S. in Statistics and Data Science, Pacific State University (Expected May 2027) · GPA 3.6/4.0"
+      ],
+      "skills": ["Python", "SQL", "Pandas", "Excel", "Tableau", "Git"],
+      "experience": [
+        {
+          "title": "Data Analytics Intern — RetailPulse Co. (Jun 2025 - Aug 2025)",
+          "bullets": [
+            "Analyzed 15,000 customer checkout records using SQL to identify weekly drop-off patterns",
+            "Helped managers create weekly sales reports in Excel and Tableau",
+            "Worked on cleaning missing values from inventory tables"
+          ]
+        }
+      ],
+      "projects": [
+        {
+          "title": "Campus Transit Delay Dashboard (Jan 2026 - Mar 2026)",
+          "bullets": [
+            "Built an interactive Tableau dashboard tracking 12 campus shuttle routes",
+            "Used Python and Pandas to clean trip logs before plotting peak delay hours"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "strong",
+    "label": "Strong Sample",
+    "subtitle": "Strong action verbs, quantified results, matched skills",
+    "target_role": "Full-Stack Developer",
+    "default_job_description": "Full-Stack Developer Intern needed with TypeScript, React, Node.js, SQL, REST API, Docker, Git, and Unit Testing experience. Build scalable web applications and optimize query latency.",
+    "sections": {
+      "contact": {
+        "name": "Elena Rostova",
+        "email": "elena.rostova@tech.edu",
+        "phone": "+1 (415) 890-3341",
+        "links": ["https://github.com/erostova", "https://linkedin.com/in/elena-rostova"]
+      },
+      "summary": "Computer Science senior specializing in full-stack TypeScript web applications, REST API optimization, and automated testing.",
+      "education": [
+        "B.S. in Computer Science, Northridge Polytechnic (2023 - 2027) · GPA 3.88/4.0"
+      ],
+      "skills": ["TypeScript", "React", "Node.js", "SQL", "REST API", "Docker", "Git", "Unit Testing", "Tailwind CSS"],
+      "experience": [
+        {
+          "title": "Software Engineering Intern — CloudLedger (May 2026 - Aug 2026)",
+          "bullets": [
+            "Engineered 6 REST API endpoints in Node.js and TypeScript, reducing invoice lookup latency by 42%",
+            "Indexed PostgreSQL billing queries across 180,000 rows, cutting report generation time from 4.8s to 0.9s",
+            "Automated 34 Jest unit tests in GitHub Actions, lowering production regression bugs by 30%"
+          ]
+        }
+      ],
+      "projects": [
+        {
+          "title": "PeerLab Code Review Queue (Jan 2026 - Apr 2026)",
+          "bullets": [
+            "Built a React and SQL scheduling app adopted by 320 computer science students across 4 lab sections",
+            "Containerized backend services with Docker, cutting local teammate onboarding time by 65%"
+          ]
+        }
+      ]
+    }
+  }
+]
