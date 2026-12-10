@@ -1,36 +1,23 @@
-import { DatabaseSync } from 'node:sqlite';
 import crypto from 'node:crypto';
-import fs from 'node:fs';
-import path from 'node:path';
 import type { CoordinatorStats } from '../../src/types/resume.ts';
 
-const DB_DIR = path.resolve(process.cwd(), 'server', 'data');
-const DB_PATH = path.join(DB_DIR, 'analytics.db');
+interface AnalysisRecord {
+  created_at: string;
+  target_role: string;
+  score: number;
+  issue_codes: string[];
+}
 
-let dbInstance: DatabaseSync | null = null;
+const MAX_IN_MEMORY_RECORDS = 5000;
+const analysisRecords: AnalysisRecord[] = [];
+let claimedPasscodeHash: string | null = null;
 
-export function getDb(): DatabaseSync {
-  if (dbInstance) return dbInstance;
-  if (!fs.existsSync(DB_DIR)) {
-    fs.mkdirSync(DB_DIR, { recursive: true });
-  }
-  const db = new DatabaseSync(DB_PATH);
-  db.exec(`
-    CREATE TABLE IF NOT EXISTS analysis (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      created_at TEXT NOT NULL,
-      target_role TEXT NOT NULL,
-      score INTEGER NOT NULL,
-      issue_codes TEXT NOT NULL
-    );
-
-    CREATE TABLE IF NOT EXISTS app_settings (
-      key TEXT PRIMARY KEY,
-      value TEXT NOT NULL
-    );
-  `);
-  dbInstance = db;
-  return db;
+/**
+ * Safe no-op initializer kept for startup compatibility.
+ * Uses in-memory storage instead of local SQLite so serverless/read-only filesystems (e.g. Vercel) never crash.
+ */
+export function getDb(): null {
+  return null;
 }
 
 /**
@@ -38,45 +25,37 @@ export function getDb(): DatabaseSync {
  * Never stores any resume text, contact info, or bullets.
  */
 export function recordAnalysis(targetRole: string, score: number, issueCodes: string[]): void {
-  const db = getDb();
-  const stmt = db.prepare(
-    'INSERT INTO analysis (created_at, target_role, score, issue_codes) VALUES (?, ?, ?, ?)'
-  );
-  stmt.run(new Date().toISOString(), targetRole || 'General', score, JSON.stringify(issueCodes));
+  if (analysisRecords.length >= MAX_IN_MEMORY_RECORDS) {
+    analysisRecords.shift();
+  }
+  analysisRecords.push({
+    created_at: new Date().toISOString(),
+    target_role: targetRole || 'General',
+    score,
+    issue_codes: issueCodes.filter((code) => typeof code === 'string' && code.length > 0),
+  });
 }
 
 export function getCoordinatorStats(): CoordinatorStats {
-  const db = getDb();
-  const summaryRow = db
-    .prepare('SELECT COUNT(*) as cnt, COALESCE(AVG(score), 0) as avg_score FROM analysis')
-    .get() as { cnt: number; avg_score: number };
+  const count = analysisRecords.length;
+  const totalScore = analysisRecords.reduce((sum, row) => sum + row.score, 0);
+  const average_score = count > 0 ? Math.round((totalScore / count) * 10) / 10 : 0;
 
-  const rows = db.prepare('SELECT issue_codes FROM analysis').all() as { issue_codes: string }[];
   const issueCounts = new Map<string, number>();
-
-  for (const row of rows) {
-    try {
-      const parsed = JSON.parse(row.issue_codes) as unknown;
-      if (Array.isArray(parsed)) {
-        for (const code of parsed) {
-          if (typeof code === 'string' && code.length > 0) {
-            issueCounts.set(code, (issueCounts.get(code) ?? 0) + 1);
-          }
-        }
-      }
-    } catch {
-      // Ignore malformed historical rows
+  for (const row of analysisRecords) {
+    for (const code of row.issue_codes) {
+      issueCounts.set(code, (issueCounts.get(code) ?? 0) + 1);
     }
   }
 
   const top_issues = Array.from(issueCounts.entries())
-    .map(([code, count]) => ({ code, count }))
+    .map(([code, cnt]) => ({ code, count: cnt }))
     .sort((a, b) => b.count - a.count)
     .slice(0, 10);
 
   return {
-    count: Number(summaryRow?.cnt ?? 0),
-    average_score: Math.round(Number(summaryRow?.avg_score ?? 0) * 10) / 10,
+    count,
+    average_score,
     top_issues,
   };
 }
@@ -102,11 +81,7 @@ export function isPasscodeConfigured(): boolean {
   if (process.env.COORDINATOR_PASSCODE && process.env.COORDINATOR_PASSCODE.trim().length > 0) {
     return true;
   }
-  const db = getDb();
-  const row = db
-    .prepare("SELECT value FROM app_settings WHERE key = 'coordinator_passcode_hash'")
-    .get() as { value: string } | undefined;
-  return Boolean(row?.value);
+  return Boolean(claimedPasscodeHash);
 }
 
 export function claimInitialPasscode(passcode: string): { ok: boolean; error?: string } {
@@ -117,14 +92,7 @@ export function claimInitialPasscode(passcode: string): { ok: boolean; error?: s
   if (isPasscodeConfigured()) {
     return { ok: false, error: 'Coordinator passcode is already configured.' };
   }
-  const db = getDb();
-  const hash = hashPasscode(clean);
-  const res = db
-    .prepare("INSERT OR IGNORE INTO app_settings (key, value) VALUES ('coordinator_passcode_hash', ?)")
-    .run(hash);
-  if (res.changes === 0) {
-    return { ok: false, error: 'Coordinator passcode was already claimed.' };
-  }
+  claimedPasscodeHash = hashPasscode(clean);
   return { ok: true };
 }
 
@@ -140,10 +108,6 @@ export function verifyCoordinatorPasscode(candidate: string): boolean {
     return crypto.timingSafeEqual(a, b);
   }
 
-  const db = getDb();
-  const row = db
-    .prepare("SELECT value FROM app_settings WHERE key = 'coordinator_passcode_hash'")
-    .get() as { value: string } | undefined;
-  if (!row?.value) return false;
-  return verifyHash(clean, row.value);
+  if (!claimedPasscodeHash) return false;
+  return verifyHash(clean, claimedPasscodeHash);
 }

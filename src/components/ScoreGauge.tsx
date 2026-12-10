@@ -33,6 +33,7 @@ export function ScoreGauge({ score, hasJobDescription }: ScoreGaugeProps) {
             r={radius}
             fill="none"
             stroke="#E2E8F0"
+            className="dark:stroke-slate-800"
             strokeWidth="10"
           />
           <circle
@@ -45,14 +46,14 @@ export function ScoreGauge({ score, hasJobDescription }: ScoreGaugeProps) {
             strokeLinecap="round"
             strokeDasharray={circumference}
             strokeDashoffset={dashOffset}
-            className="transition-all duration-500 ease-out"
+            className="transition-[stroke-dashoffset] duration-700 ease-out"
           />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="font-mono text-3xl font-semibold tracking-tight text-slate-900 tabular-nums">
+          <span className="font-mono text-3xl font-bold tracking-tight text-slate-900 tabular-nums dark:text-white">
             {clamped}
           </span>
-          <span className="text-xs font-medium text-slate-500 tabular-nums">out of 100</span>
+          <span className="text-xs font-medium text-slate-500 tabular-nums dark:text-slate-400">out of 100</span>
         </div>
       </div>
 

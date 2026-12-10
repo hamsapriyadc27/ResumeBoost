@@ -8,6 +8,7 @@ import {
   parseResumeRawText,
   rescoreResume,
 } from '../api/client';
+import type { SavedAnalysisPayload, SavedResumePayload } from '../lib/cloudStorage';
 import {
   TARGET_ROLES,
   type AnalyzeResponse,
@@ -120,6 +121,8 @@ interface ResumeContextValue {
   applyBuiltToReviewer: () => void;
   addRecommendedSkill: (skill: string) => void;
   addRecommendedProject: (project: ProjectRecommendation) => void;
+  loadSavedAnalysis: (payload: SavedAnalysisPayload) => void;
+  loadSavedResume: (payload: SavedResumePayload) => void;
   resetAll: () => void;
 }
 
@@ -382,6 +385,29 @@ export function ResumeProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const loadSavedAnalysis = useCallback((payload: SavedAnalysisPayload) => {
+    setError(null);
+    const cloned = structuredClone(payload.sections);
+    setSections(cloned);
+    setTargetRole(payload.targetRole || TARGET_ROLES[0]);
+    setJobDescription(payload.jobDescription || '');
+    setRawText(formatResumeAsPlainText(cloned));
+    setAnalysis(structuredClone(payload.analysis));
+    setSuggestions(structuredClone(payload.suggestions ?? []));
+    setRecommendations(null);
+  }, []);
+
+  const loadSavedResume = useCallback((payload: SavedResumePayload) => {
+    setError(null);
+    const cloned = structuredClone(payload.sections);
+    setTargetRole(payload.targetRole || TARGET_ROLES[0]);
+    setJobDescription(payload.jobDescription || '');
+    setBuiltSections(cloned);
+    if (payload.builderResult) {
+      setBuilderResult(structuredClone(payload.builderResult));
+    }
+  }, []);
+
   const resetAll = useCallback(() => {
     setSections(EMPTY_SECTIONS);
     setJobDescription('');
@@ -427,6 +453,8 @@ export function ResumeProvider({ children }: { children: ReactNode }) {
     applyBuiltToReviewer,
     addRecommendedSkill,
     addRecommendedProject,
+    loadSavedAnalysis,
+    loadSavedResume,
     resetAll,
   };
 
