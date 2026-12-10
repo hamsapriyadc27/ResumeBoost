@@ -20,8 +20,10 @@ import { importDeveloperProfilesApi } from '../api/client';
 import { ErrorBanner } from '../components/ErrorBanner';
 import { PhotoUploader } from '../components/PhotoUploader';
 import { ResumePreview } from '../components/ResumePreview';
+import { SaveAccountButton } from '../components/SaveAccountButton';
 import { SectionEditor } from '../components/SectionEditor';
 import { formatResumeAsPlainText, useResume } from '../context/ResumeContext';
+import { saveResumeToCloud } from '../lib/cloudStorage';
 import {
   TARGET_ROLES,
   type GitHubRepoSummary,
@@ -75,6 +77,7 @@ export function BuilderPage() {
   const [copied, setCopied] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [formNotice, setFormNotice] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const selectedRepos: GitHubRepoSummary[] = useMemo(() => {
     if (!importedProfile?.github?.repos) return [];
@@ -728,8 +731,33 @@ export function BuilderPage() {
                   Open in Scorer & Suggestions
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
+
+                <SaveAccountButton
+                  onSave={async (userId) => {
+                    setSaveError(null);
+                    const candidateName = builtSections.contact.name.trim();
+                    const title = candidateName
+                      ? `${candidateName} · ${targetRole}`
+                      : `${targetRole} Resume`;
+                    await saveResumeToCloud({
+                      userId,
+                      title,
+                      payload: {
+                        sections: builtSections,
+                        targetRole,
+                        jobDescription: optionalJd,
+                        builderResult,
+                      },
+                    });
+                  }}
+                  onError={setSaveError}
+                />
               </div>
             </div>
+
+            {saveError && (
+              <ErrorBanner message={saveError} onDismiss={() => setSaveError(null)} />
+            )}
 
             {builderResult.highlights_added.length > 0 && (
               <div className="border-t border-slate-100 pt-3 text-xs text-slate-600 flex flex-wrap gap-x-4 gap-y-1">
